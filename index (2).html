@@ -1,0 +1,320 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Habeeb Bashir</title>
+<meta name="description" content="Habeeb Abolaji Bashir, Ph.D. student in Statistics and Data Science at the University of Kentucky, working on sampling methods for controllable language generation and on statistical methods for treatment effects.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,300..700;1,6..72,300..700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --paper: #F1F3EE;
+    --ink: #18242E;
+    --muted: #5B6A72;
+    --rule: #C7CEC8;
+    --accent: #2D6858;
+    --chosen: #C2932B;
+    --chosen-wash: rgba(194,147,43,.16);
+    --measure: 40rem;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper: #111A20; --ink: #E4E9E5; --muted: #95A4AA; --rule: #2B3840;
+      --accent: #7CBBA6; --chosen: #E0B657; --chosen-wash: rgba(224,182,87,.14);
+    }
+  }
+  :root[data-theme="dark"] {
+    --paper: #111A20; --ink: #E4E9E5; --muted: #95A4AA; --rule: #2B3840;
+    --accent: #7CBBA6; --chosen: #E0B657; --chosen-wash: rgba(224,182,87,.14);
+  }
+
+  * { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0; background: var(--paper); color: var(--ink);
+    font-family: "Newsreader", Georgia, serif; font-optical-sizing: auto;
+    font-size: 1.125rem; line-height: 1.62; font-weight: 380;
+  }
+  a { color: var(--accent); text-decoration-thickness: 1px; text-underline-offset: .18em; }
+  a:hover { text-decoration-thickness: 2px; }
+  :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 2px; }
+
+  .wrap { max-width: 62rem; margin: 0 auto; padding: 0 1.5rem; }
+  @media (max-width: 40rem) { .wrap { padding: 0 1rem; } }
+
+  /* top bar */
+  .bar { display: flex; justify-content: space-between; align-items: baseline; gap: 1rem;
+         padding: 1.4rem 0; border-bottom: 1px solid var(--rule); font-size: 1rem; }
+  .bar .who { font-weight: 560; letter-spacing: .005em; text-decoration: none; color: var(--ink); }
+  .bar nav { display: flex; flex-wrap: wrap; gap: .2rem 1.25rem; }
+  .bar nav a { color: var(--muted); text-decoration: none; }
+  .bar nav a:hover { color: var(--ink); }
+
+  /* hero */
+  .hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 3.5rem;
+          padding: 4.5rem 0 4rem; align-items: start; }
+  @media (max-width: 54rem) { .hero { grid-template-columns: 1fr; gap: 2.5rem; padding: 3rem 0; } }
+  h1 { font-weight: 340; font-size: clamp(2.6rem, 6.2vw, 4.4rem); line-height: 1.02;
+       letter-spacing: -.02em; margin: 0 0 1.4rem; }
+  h1 span { display: block; font-style: italic; font-weight: 300; color: var(--muted); font-size: .52em; line-height: 1.2; margin-top: .45rem; letter-spacing: -.01em; }
+  .lede { font-size: 1.3rem; line-height: 1.5; margin: 0 0 1.4rem; max-width: 30rem; }
+  .meta { color: var(--muted); margin: 0 0 1.6rem; max-width: 30rem; }
+  .links { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin: 0; padding: 0; list-style: none; }
+
+  /* the sampler figure */
+  figure.chain { margin: 0; min-width: 0; border: 1px solid var(--rule); border-radius: 6px; padding: 1.25rem 1.25rem 1rem; }
+  .chain .prompt { font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .86rem; color: var(--muted); margin-bottom: .75rem; }
+  .chain .prompt b { color: var(--ink); font-weight: 500; }
+  .chain ol { list-style: none; margin: 0; padding: 0; display: grid; gap: .3rem; }
+  .chain li { display: grid; grid-template-columns: minmax(0,1fr) 3.2rem; gap: .75rem; align-items: center;
+              font-family: "JetBrains Mono", ui-monospace, monospace; font-size: .8rem; line-height: 1.45;
+              padding: .4rem .55rem; border-radius: 4px; border-left: 2px solid transparent;
+              transition: background .35s ease, border-color .35s ease, opacity .35s ease; }
+  .chain li .t { overflow-wrap: anywhere; }
+  .chain li .w { position: relative; height: 4px; background: var(--rule); border-radius: 2px; }
+  .chain li .w i { position: absolute; inset: 0 auto 0 0; background: var(--muted); border-radius: 2px; transition: width .5s ease, background .35s ease; }
+  .chain li.kept { background: var(--chosen-wash); border-left-color: var(--chosen); }
+  .chain li.kept .w i { background: var(--chosen); }
+  .chain li.dim { opacity: .55; }
+  .chain .status { display: flex; justify-content: space-between; gap: 1rem; margin-top: .85rem;
+                   font-size: .92rem; color: var(--muted); }
+  .chain .status button { font: inherit; color: var(--accent); background: none; border: 0; padding: 0; cursor: pointer; text-decoration: underline; text-underline-offset: .18em; }
+  figcaption { font-size: .95rem; color: var(--muted); margin-top: .9rem; line-height: 1.5; }
+
+  /* sections */
+  section { padding: 3.25rem 0; border-top: 1px solid var(--rule); }
+  .sec { display: grid; grid-template-columns: 11rem minmax(0, 1fr); gap: 2.5rem; }
+  @media (max-width: 54rem) { .sec { grid-template-columns: minmax(0,1fr); gap: 1rem; } }
+  h2 { font-weight: 420; font-size: 1.55rem; line-height: 1.2; margin: 0; letter-spacing: -.005em; }
+  .body { max-width: var(--measure); }
+  .body > p:first-child { margin-top: 0; }
+  h3 { font-size: 1.2rem; font-weight: 560; margin: 0 0 .35rem; line-height: 1.35; }
+  .thread + .thread { margin-top: 2.25rem; }
+  .thread p { margin: .4rem 0; }
+  .note { color: var(--muted); font-size: 1rem; }
+
+  /* dated entries: years are a real sequence */
+  .entries { list-style: none; margin: 0; padding: 0; }
+  .entries > li { display: grid; grid-template-columns: 7.5rem minmax(0, 1fr); gap: 1.25rem; padding: .9rem 0; }
+  .entries > li + li { border-top: 1px dashed var(--rule); }
+  @media (max-width: 40rem) { .entries > li { grid-template-columns: 1fr; gap: .15rem; } }
+  .when { color: var(--muted); font-size: 1rem; font-variant-numeric: tabular-nums; padding-top: .12rem; }
+  .what b { font-weight: 560; }
+  .what .where { color: var(--muted); }
+  .what ul { margin: .35rem 0 0; padding-left: 1.1rem; }
+  .what li { margin: .15rem 0; }
+  .pub .title { font-weight: 480; }
+  .pub .venue { font-style: italic; color: var(--muted); }
+
+  .skills { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(14rem, 100%), 1fr)); gap: 1.25rem 2rem; margin: 0; }
+  .skills dt { font-weight: 560; }
+  .skills dd { margin: .15rem 0 0; color: var(--muted); }
+
+  footer { border-top: 1px solid var(--rule); padding: 2rem 0 3rem; color: var(--muted); font-size: .95rem; }
+  footer .row { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .75rem 2rem; }
+
+  @media (prefers-reduced-motion: reduce) {
+    .chain li, .chain li .w i { transition: none; }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="bar">
+    <a class="who" href="#top">Habeeb Bashir</a>
+    <nav aria-label="Sections">
+      <a href="#research">Research</a>
+      <a href="#experience">Experience</a>
+      <a href="#publications">Publications</a>
+      <a href="#education">Education</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <main id="top">
+    <div class="hero">
+      <div>
+        <h1>Habeeb Abolaji Bashir <span>statistician, sampling methods</span></h1>
+        <p class="lede">I design sampling methods that steer large language models toward a goal, such as a positive tone, without retraining them, and I build statistical tools for estimating treatment effects.</p>
+        <p class="meta">Ph.D. student in Statistics and Data Science at the University of Kentucky, expected May 2028. Open to research and data science collaborations.</p>
+        <ul class="links">
+          <li><a href="mailto:habeebabolaji@gmail.com">Email</a></li>
+          <li><a href="files/Habeeb_Bashir_CV.pdf">CV (PDF)</a></li>
+          <li><a href="https://www.linkedin.com/in/habeeb-bashir-71885411b/">LinkedIn</a></li>
+          <li><a href="https://github.com/bhabolaji">GitHub</a></li>
+          <!-- Add your Google Scholar profile link here:
+          <li><a href="https://scholar.google.com/citations?user=YOUR_ID">Google Scholar</a></li> -->
+        </ul>
+      </div>
+
+      <figure class="chain" aria-labelledby="chain-cap">
+        <div class="prompt">prompt: <b>The book</b></div>
+        <ol id="cands" aria-live="polite"></ol>
+        <div class="status"><span id="cycle">Cycle 1 of 3</span><button type="button" id="replay">Run again</button></div>
+        <figcaption id="chain-cap">How my sampler works, in miniature: each cycle proposes several continuations, weighs them by how fluent they are and how well they meet the goal, and keeps one. The bars show the weights.</figcaption>
+      </figure>
+    </div>
+
+    <section id="research">
+      <div class="sec">
+        <h2>Research</h2>
+        <div class="body">
+          <div class="thread">
+            <h3>Controllable text generation by sampling</h3>
+            <p>Language models can be pushed toward an attribute, a topic or away from toxicity at decoding time, by sampling from a target that rewards both fluency and the goal. My current project develops an alternating multiple-try importance sampler (MT-IT) that builds on Discrete Auto-Regressive Biasing (DAB, ICLR 2025). It alternates between proposing a short sequence of guiding tokens and proposing the response itself, and chooses among several candidates at each step.</p>
+            <p>Under the same protocol and evaluator as DAB on GPT-2 Large, one MT-IT variant matches DAB on fluency and grammaticality with less repetition, while slightly lower on sentiment control. A large part of the work is diagnosing why such samplers keep returning to earlier states, and testing fixes.</p>
+            <p class="note">Ongoing work at the University of Kentucky, 2026. <!-- Link the code once the repository is public:
+            <a href="https://github.com/bhabolaji/dab_like_MT-IT">Code on GitHub</a> --></p>
+          </div>
+          <div class="thread">
+            <h3>Treatment effects and personalized treatment</h3>
+            <p>My earlier work estimates who benefits from which treatment: flexible models for treatment effects (my M.S. thesis), patient subgroups found with model-based recursive partitioning, and high-dimensional single-index quantile regression for diabetes treatment. I have also analyzed records of more than 200,000 patients to support treatment decisions, and modeled repeated measurements with linear mixed-effects models in a controlled animal study.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section id="experience">
+      <div class="sec">
+        <h2>Experience</h2>
+        <ol class="entries body" reversed>
+          <li>
+            <div class="when">2026 to now</div>
+            <div class="what"><b>Graduate Researcher</b> <span class="where">University of Kentucky</span>
+              <ul><li>Designing and testing sampling algorithms for controllable generation with GPT-2 Large, from implementation to large parameter studies on a GPU cluster.</li></ul>
+            </div>
+          </li>
+          <li>
+            <div class="when">Summer 2025</div>
+            <div class="what"><b>Data Analytics Intern</b> <span class="where">University of Kentucky, Internal Audit</span>
+              <ul>
+                <li>Built reproducible Python and SQL pipelines to detect anomalous patterns in enterprise data, cutting false positives by more than 85%.</li>
+                <li>Built Tableau and Power BI dashboards for technical and non-technical audiences.</li>
+              </ul>
+            </div>
+          </li>
+          <li>
+            <div class="when">2022 to 2024</div>
+            <div class="what"><b>Research Assistant</b> <span class="where">University of Texas at El Paso</span>
+              <ul>
+                <li>Regression and machine learning analyses of large datasets, with data pipelines in SQL and Python.</li>
+                <li>Used large language models to study how medication dosage relates to variation in memory recall.</li>
+              </ul>
+            </div>
+          </li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="publications">
+      <div class="sec">
+        <h2>Publications</h2>
+        <ol class="entries body pub" reversed>
+          <li><div class="when">2026</div><div class="what"><span class="title">Analytical study on the sources and management of stress among teenagers in tertiary institutions.</span> Nkemaka, Akpaette, Bashir, Emekwisia. <span class="venue">Journal of Biomedical &amp; Health Research</span> 1(1), 1&ndash;9.</div></li>
+          <li><div class="when">2025</div><div class="what"><span class="title">Human factor vulnerabilities in healthcare cybersecurity.</span> Erukayenure, Bashir, Adekunbi, et al. <span class="venue">International Journal of Science and Research Archive</span> 17(1), 24&ndash;31.</div></li>
+          <li><div class="when">2025</div><div class="what"><span class="title">IoT device security in modern healthcare.</span> Erukayenure, Bashir, Adekunbi, Esan, Idris.</div></li>
+          <li><div class="when">2024</div><div class="what"><span class="title">Optimizing diabetes treatment using high dimensional single index quantile regression.</span> Bashir, Komolafe, Okunade. <span class="venue">International Journal of Diabetes and Case Reports</span> 2(1), 1&ndash;13.</div></li>
+          <li><div class="when">2024</div><div class="what"><span class="title">Identifying patient subgroups for personalized treatments with model-based recursive partitioning.</span> Bashir, Komolafe. <span class="venue">International Journal of Medical and Clinical Case Reports</span> 4(2), 1&ndash;6.</div></li>
+          <li><div class="when">2023</div><div class="what"><span class="title">Flexible models for the estimation of treatment effect.</span> Bashir. <span class="venue">M.S. thesis, University of Texas at El Paso.</span></div></li>
+          <li><div class="when">2020</div><div class="what"><span class="title">Prevalence and factors associated with syphilis: a case study of Sir Yahaya Memorial Hospital, Kebbi State.</span> Bashir.</div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="education">
+      <div class="sec">
+        <h2>Education</h2>
+        <ol class="entries body" reversed>
+          <li><div class="when">2024 to 2028</div><div class="what"><b>Ph.D., Statistics and Data Science</b> <span class="where">University of Kentucky</span><br>GPA 4.0. Expected May 2028.</div></li>
+          <li><div class="when">2021 to 2023</div><div class="what"><b>M.S., Statistics and Data Science</b> <span class="where">University of Texas at El Paso</span><br>GPA 3.82. Vice President, American Mathematical Society Graduate Chapter.</div></li>
+          <li><div class="when">2012 to 2017</div><div class="what"><b>B.S., Statistics</b> <span class="where">Usmanu Danfodiyo University, Sokoto, Nigeria</span></div></li>
+        </ol>
+      </div>
+    </section>
+
+    <section id="skills">
+      <div class="sec">
+        <h2>Tools</h2>
+        <dl class="skills body">
+          <div><dt>Languages</dt><dd>Python, R, SQL, SAS, JMP</dd></div>
+          <div><dt>Machine learning</dt><dd>PyTorch, Hugging Face Transformers, GPU clusters with Slurm</dd></div>
+          <div><dt>Statistics</dt><dd>Regression, mixed-effects models, design of experiments, causal inference, MCMC and importance sampling</dd></div>
+          <div><dt>Reporting</dt><dd>Tableau, Power BI, LaTeX, Git</dd></div>
+        </dl>
+      </div>
+    </section>
+  </main>
+
+  <footer id="contact">
+    <div class="row">
+      <span>Write to me at <a href="mailto:habeebabolaji@gmail.com">habeebabolaji@gmail.com</a>. Based in Lexington, Kentucky.</span>
+      <span>Updated December 2026</span>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  // Three cycles of five candidates each; weights are illustrative.
+  const cycles = [
+    { kept: 2, c: [
+      [" is divided into three parts, each of which covers a different", .06],
+      [" was published in 1998 and has been out of print for years.", .03],
+      [" is a great read, and I recommend it to anyone who wants", .58],
+      [" is not for everyone, but it is worth a look if you", .21],
+      [" has a long list of characters, and the plot is hard to", .12]]},
+    { kept: 0, c: [
+      [" is a great read, and I recommend it to anyone who wants", .47],
+      [" is a fantastic read and I highly recommend it. It's a great", .33],
+      [" covers the history of the region from the earliest settlers to", .05],
+      [" is a little long, but the ending makes up for it, and", .11],
+      [" was written by a former teacher who spent ten years in the", .04]]},
+    { kept: 1, c: [
+      [" is a great read, and I recommend it to anyone who wants", .31],
+      [" is a fantastic read and I highly recommend it. It's one of", .52],
+      [" is a wonderful, in-depth look at the history of the world's", .12],
+      [" is short, and some chapters feel rushed toward the end of", .03],
+      [" is the second in a series that began with a story about", .02]]}
+  ];
+  const list = document.getElementById("cands"), lab = document.getElementById("cycle"), btn = document.getElementById("replay");
+  const reduce = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let timers = [];
+  function render(i, settled) {
+    const cy = cycles[i];
+    list.innerHTML = "";
+    cy.c.forEach(([t, w], j) => {
+      const li = document.createElement("li");
+      if (settled) li.className = j === cy.kept ? "kept" : "dim";
+      li.innerHTML = `<span class="t"></span><span class="w" aria-hidden="true"><i style="width:${settled ? Math.round(w * 100) : 0}%"></i></span>`;
+      li.querySelector(".t").textContent = "The book" + t;
+      li.title = `weight ${w.toFixed(2)}${settled && j === cy.kept ? ", kept" : ""}`;
+      list.appendChild(li);
+    });
+    lab.textContent = `Cycle ${i + 1} of ${cycles.length}` + (settled ? ", one continuation kept" : ", proposing");
+  }
+  function play() {
+    timers.forEach(clearTimeout); timers = [];
+    if (reduce) { render(cycles.length - 1, true); return; }
+    cycles.forEach((_, i) => {
+      timers.push(setTimeout(() => render(i, false), i * 2600));
+      timers.push(setTimeout(() => {
+        render(i, false);
+        requestAnimationFrame(() => {
+          const cy = cycles[i];
+          [...list.children].forEach((li, j) => {
+            li.querySelector("i").style.width = Math.round(cy.c[j][1] * 100) + "%";
+            li.className = j === cy.kept ? "kept" : "dim";
+          });
+          lab.textContent = `Cycle ${i + 1} of ${cycles.length}, one continuation kept`;
+        });
+      }, i * 2600 + 900));
+    });
+  }
+  btn.addEventListener("click", play);
+  play();
+})();
+</script>
+</body>
+</html>
